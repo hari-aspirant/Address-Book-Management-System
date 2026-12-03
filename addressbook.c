@@ -345,72 +345,76 @@ int validate_phone(char mobile[],struct AddressBook *addressBook,int flag)
 }
 // Validate the user entered email
 
-int validate_email(char mail[],struct AddressBook *addressBook,int flag)
+
+int validate_email(char mail[], struct AddressBook *addressBook, int flag)
 {
-    int pos,count=0;
-    for(int i=0;mail[i]!='\0';i++)
+    int pos = 0, count = 0;
+
+    for(int i = 0; mail[i] != '\0'; i++)
     {
-        if(mail[0]=='@' || mail[strlen(mail)-1]=='@') // Checking  @ - as a last or a first character
+        if(mail[0] == '@' || mail[strlen(mail)-1] == '@')
         {
             printf("~ Error !: invalid-mail should not start or end with @\n");
             return 0;
         }
-        if(!isalpha(mail[0])) // To validate the first char as alphabet
+
+        if(!isalpha(mail[0]))
         {
             printf("~ Error !: invalid-mail should not start with numbers or special chars\n");
             return 0;
         }
 
-        if(mail[i]=='@') 
+        if(mail[i] == '@')
         {
-            pos = i; // To find the position of @
-            count++; // to find number of @
+            pos = i;
+            count++;
         }
-    
     }
-    if(count==0) // To check the presence of @ in email
+
+    if(count == 0)
     {
-        printf("~ Error !: invalid- mail not having @\n");
-        return 0;
-    }
-    if(count>1) // If the @ as more than one count , then its invalid
-    {
-        printf("~ Error !: invalid- mail having more than one @\n");
-        return 0;
-    }
-    char *last4char=mail+(strlen(mail)-4);
-    if(strcmp(last4char,".com")!=0) // check the last 4 character as a .com or not
-    {
-        printf("~ Error !: invalid- mail not having .com at end\n");
-        return 0;
-    }
-    char *last5char=mail+(strlen(mail)-5);
-    if(strcmp(last5char,"@.com")==0) // check the last 5 character as @.com(invalid)
-    {
-        printf("~ Error !: invalid- mail not having any type of domains\n");
+        printf("~ Error !: invalid-mail not having @\n");
         return 0;
     }
 
-    for(int i=0;mail[i]!='\0';i++)
+    if(count > 1)
     {
-        if(isalpha(mail[i])) // If the user enters the alphabet in upper case, it will change in to lower case
+        printf("~ Error !: invalid-mail having more than one @\n");
+        return 0;
+    }
+
+    // Check whether domain is exactly gmail.com
+    if(strcmp(mail + pos + 1, "gmail.com") != 0)
+    {
+        printf("~ Error !: invalid-mail domain should be gmail.com\n");
+        return 0;
+    }
+
+    // Convert uppercase alphabets into lowercase
+    for(int i = 0; mail[i] != '\0'; i++)
+    {
+        if(isalpha(mail[i]))
         {
-            mail[i]=tolower(mail[i]);
+            mail[i] = tolower(mail[i]);
         }
     }
-    if(flag==0)  // Usage of flag (only for add contact, to chack duplication)
+
+    // Check duplicate email only during add contact
+    if(flag == 0)
     {
-    for(int i=0;i<addressBook->contactCount;i++)
-    {
-        if(strcmp(mail,addressBook->contacts[i].email)==0) // check for duplicate contact only for add_contact function
+        for(int i = 0; i < addressBook->contactCount; i++)
         {
-            printf("~ Error !: invalid- mail already exists\n");
-            return 0;
+            if(strcmp(mail, addressBook->contacts[i].email) == 0)
+            {
+                printf("~ Error !: invalid-mail already exists\n");
+                return 0;
+            }
         }
     }
-    }
-    return 1; // if all condtions are satisfied , return 1
+
+    return 1;
 }
+
 
 void search_by(char data[], struct AddressBook *addressBook, int type)
 {
